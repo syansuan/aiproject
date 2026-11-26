@@ -88,6 +88,7 @@ def ask(payload: dict):
                 {"role": "user", "content": user_prompt},
             ],
             "stream": False,
+            "temperature":0
         },
     )
 
