@@ -76,7 +76,7 @@ export function useChatStream({ apiKey }) {
       throw err;
     }
     const data = await response.json();
-
+    console.log(data);
     if (data.answer) onDelta(data.answer);
     return data;
   }

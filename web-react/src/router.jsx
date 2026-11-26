@@ -16,6 +16,7 @@ const router = createBrowserRouter([
       { index: true, element: <ChatPage /> },
       { path: 'kb', element: <KbPage /> },
       { path: 'eval', element: <EvalPage /> },
+      { path: '*', element: <ChatPage /> },
       // TODO（她）：再加一条 path: '*' 的兜底路由，渲染一个 404 页 —— 试试直接访问一个不存在的路径会发生什么
     ],
   },

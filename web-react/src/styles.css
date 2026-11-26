@@ -98,6 +98,11 @@ body {
   color: var(--ink2);
 }
 
+.msg .content {
+  display: flex;
+  justify-content: space-between;
+}
+
 .composer {
   border-top: 1px solid var(--line);
   padding: 12px 22px 16px;

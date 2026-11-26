@@ -19,12 +19,56 @@ import API_KEY from '../env.js';
 export default function KbPage() {
   const { messages, status, isStreaming, send, stop, clear } = useChatStream({ apiKey: API_KEY });
 
+  function handleSend() {
+    if (isStreaming) return;
+    send(draft, false); // ← 与 KbPage 唯一的本质差别：第二个参数 false = 直连模型的流式模式
+    setDraft('');
+  }
   // 先放个占位保证应用能跑 —— 你的任务是把这一行换成完整的页面
   return (
     <main className="chat">
-      <div className="empty">
-        <p>TODO：把 ChatPage 搬过来改造成知识库模式（见上方注释）</p>
-      </div>
+      {messages.length === 0 && (
+        <div className="empty">
+          <p>问点什么吧。</p>
+          <p className="hint">Ctrl / Cmd + Enter 发送</p>
+        </div>
+      )}
+
+      {/* React 默认把文本当纯文本渲染（不解析 HTML），
+          所以这里不需要像原生版那样刻意用 textContent 来防 XSS —— 但要知道是谁在替你防 */}
+      {messages.map((m) => (
+        <div key={m.id} className={`msg ${m.role}`}>
+          <div className="who">{m.role === 'user' ? '你' : 'AI'}</div>
+          <div className="content">
+            <div className="text">{m.text || (m.role === 'assistant' ? '…' : '')}</div>
+            <div className="source"></div>
+          </div>
+        </div>
+      ))}
+      <div ref={bottomRef} />
+
+      <footer className="composer">
+        <textarea
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="输入问题，Ctrl / Cmd + Enter 发送"
+          rows={3}
+          disabled={isStreaming}
+        />
+        <div className="actions">
+          <span className={`status ${status.startsWith('出错') ? 'err' : ''}`}>{status}</span>
+          <button onClick={stop} disabled={!isStreaming}>
+            停止
+          </button>
+          <button className="primary" onClick={handleSend} disabled={isStreaming || !draft.trim()}>
+            发送
+          </button>
+          <button className="ghost" onClick={clear} disabled={isStreaming}>
+            清空
+          </button>
+        </div>
+      </footer>
     </main>
   );
 }
