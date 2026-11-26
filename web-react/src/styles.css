@@ -168,3 +168,24 @@ button.ghost {
   padding: 5px 10px;
   color: var(--ink3);
 }
+
+/* 1126 路由化：顶部导航 */
+.nav {
+  display: flex;
+  gap: 12px;
+}
+
+.nav a {
+  padding: 6px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  font-size: 14px;
+}
+
+/* NavLink 给当前匹配项自动加 active class —— 不用自己管理「哪个被选中」 */
+.nav a.active {
+  background: #e8eefc;
+  color: #2456d6;
+  font-weight: 600;
+}
