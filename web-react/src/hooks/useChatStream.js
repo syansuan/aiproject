@@ -12,10 +12,10 @@
  *   3. 用户中途停止（AbortController 真断连接）
  *   4. 失败重试 + 指数退避，且区分「值得重试」与「重试也没用」
  *
- * 自检题见本目录 README「每个 TODO 的判定标准」。
+ * 5. 卸载清理：组件卸载（切走页面）时自动掐断还在跑的请求
  */
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, useEffect } from 'react';
 
 const CHAT_URL = '/zhipu/chat/completions';
 const MODEL = 'glm-4-flash';
@@ -32,7 +32,10 @@ export function useChatStream({ apiKey }) {
   // 它变了界面不需要重画。ref 改值不触发渲染，正好。
   const abortRef = useRef(null);
   const abortedRef = useRef(false);
-
+  // 卸载清理：切走页面（组件卸载）时，React 自动调用返回的函数——掐断还在跑的请求
+  useEffect(() => {
+    return () => stop();
+  }, []);
   /**
    * 把增量文本追加到最后一条（assistant 占位）消息。
    *
@@ -76,7 +79,6 @@ export function useChatStream({ apiKey }) {
       throw err;
     }
     const data = await response.json();
-    console.log(data);
     if (data.answer) onDelta(data.answer);
     return data;
   }
@@ -159,8 +161,6 @@ export function useChatStream({ apiKey }) {
    *   不会变（400 参数错 / 401 Key 错 / 404 路径错）→ 立刻放弃
    * 用户点了停止 → 任何情况都不许偷偷重试
    */
-  // ---------- 失败重试 ----------
-
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   // 判断一次失败值不值得重发，也就是「重发一次结果会不会不一样」：
