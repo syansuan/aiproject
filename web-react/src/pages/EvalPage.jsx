@@ -1,31 +1,70 @@
 import { evalData } from '../data/evalData.js';
 
-// TODO（她）★ 今天第二任务：把 evalData 渲染成一个评测看板。
+// ★ 任务拆解：一次只做一步，每步做完保存 → 浏览器确认 → 再做下一步。
+//   「不知道写啥」的解法不是想清楚全部再写，是先把最小的一块显示出来。
 //
-// 数据形状（先 console.log(evalData) 看一眼再动手）：
-//   evalData.meta.基线成绩  —— "v1（5题）：7/15。v2（15题）：18/45（40%）"
-//   evalData.meta.历史      —— 数组，v0/v1/v2 三条演进记录
-//   evalData.meta.hit判定规则 —— 三条判定规则文本
-//   evalData.cases          —— 15 道题的数组，每道 { id, question, top3, scores, hit, note }
-//
-// 最低要求（先做到这个）：
-//   1. 顶部显示基线成绩和 v0→v1→v2 演进（meta.历史）
-//   2. 表格列出 15 道题：id / question / hit / note（hit=1 高亮显示）
-//
-// 进阶（做完最低要求再想）：
-//   3. 每道题把 top3 和 scores 渲染出来（score 保留 4 位小数）
-//   4. 数一下：45 个槽位里 hit=1 的有几个？用代码算，别手数 —— 跟 meta 里的 18/45 对得上吗？
-//      对不上就说明快照和 meta 不同步了，这正是「数据有单一真源」的反面教材，想想要怎么改
-//
-// 思考题：这份数据现在是打包进前端的静态快照。它有什么问题？
-// （提示：语料更新后这里会不会变成假数据？谁来同步？）
+// 数据形状（已替你确认）：
+//   meta.基线成绩  字符串："v1（5题）：7/15。v2（15题）：18/45（40%）"
+//   meta.历史     数组，3 条：v0 / v1 / v2 的演进记录（每条是字符串）
+//   meta.hit判定规则  字符串（三条规则挤在一段里）
+//   cases        15 道题：{ id, question, top3, scores, hit, answer_ok, note }
+//   cases[].hit  ★ 整数 0~3 = 该题 3 个槽位里命中几个（不是 0/1！）
+//                全部加起来应该 = 18，和 meta 里的 18/45 对账
 
 export default function EvalPage() {
-  // 先放个占位保证应用能跑 —— 你的任务是把这一行换成评测看板
+  const { meta, cases } = evalData;
+
+  // ── 第 1 步：用代码算出命中槽位数（一行 reduce，别手数）────
+  const hitSum = cases.reduce((sum, c) => sum + c.hit, 0);
+  const total = cases.length * 3;
+  // 先 console.log(hitSum, total)，确认是 18 / 45 再渲染
+
+  // ── 第 2 步：最小可视块 ────────────────────────────────
+  // 把下面 TODO 占位换成一行：<p>{meta.基线成绩}</p>，浏览器确认能显示
+
+  // ── 第 3 步：演进历史 ──────────────────────────────────
+  // meta.历史.map(...) 渲染 v0→v1→v2 三行
+
+  // ── 第 4 步：15 题表格 ─────────────────────────────────
+  // cases.map(...) 每行：id / question / hit / note
+  // hit ≥ 1 的行加高亮（条件 className：className={c.hit > 0 ? 'xx' : ''}）
+  // note 可能很长，先用 CSS 截断或 title 属性悬停显示
+
+  // ── 进阶：top3 + scores ───────────────────────────────
+  // 每题把 top3 的三块渲染出来，score 用 .toFixed(4)
+
   return (
     <main className="chat">
-      <div className="empty">
-        <p>TODO：渲染 evalData 为评测看板（见上方注释）</p>
+      <div>
+        <p>
+          {meta.基线成绩}
+          <span>
+            {hitSum} / {total}
+          </span>
+        </p>
+        {meta.历史.map((v) => (
+          <div key={v}>{v}</div>
+        ))}
+        <table>
+          <thead>
+            <tr>
+              <th>id</th>
+              <th>question</th>
+              <th>hit</th>
+              <th>note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cases.map((c) => (
+              <tr key={c.id} className={c.hit > 0 ? 'highlight' : ''}>
+                <td>{c.id}</td>
+                <td>{c.question}</td>
+                <td>{c.hit}</td>
+                <td title={c.note}>{c.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </main>
   );

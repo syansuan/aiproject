@@ -194,3 +194,37 @@ button.ghost {
   color: #2456d6;
   font-weight: 600;
 }
+
+/* 1127 评测看板表格 */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+th,
+td {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f3f4f6;
+  position: sticky;
+  top: 0;
+}
+
+/* note 列可能很长：截断显示，悬停看全文（title 属性） */
+td:last-child {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 命中的行高亮 —— 类名是 highlight，注意拼写 */
+tr.highlight {
+  background: #f0fdf4;
+}
