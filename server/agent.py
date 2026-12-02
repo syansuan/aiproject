@@ -22,14 +22,60 @@ from pathlib import Path
 import json
 import sys
 
-from fc_demo import run_tool, TOOLS, SYSTEM_PROMPT, CHAT_URL, CHAT_MODEL
-
+from fc_demo import (
+    CHAT_URL, CHAT_MODEL,
+    TOOLS as BASE_TOOLS, run_tool as base_run_tool, SYSTEM_PROMPT as BASE_PROMPT,
+)
 import embed
+import datetime
 
 ROOT = Path(__file__).resolve().parent.parent
 
 MAX_ROUNDS = 5  # 防死循环：模型可能反复要求调工具而不给出最终回答
+SYSTEM_PROMPT = BASE_PROMPT + " 可用工具还有 calculate（算数学表达式）、get_current_time（查当前日期时间）。"
+TOOLS = BASE_TOOLS + [
+    {
+        "type": "function",
+        "function": {
+            "name": "calculate",
+            "description": "计算数学表达式，如 123*456、(10+5)/3",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "expression": {"type": "string", "description": "要算的数学表达式"}
+                },
+                "required": ["expression"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_current_time",
+            "description": "计算出当前日期时间",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "expression": {"type": "string", "description": "给出当前日期时间"}
+                },
+                "required": ["expression"],
+            },
+        },
+    },
+]
 
+def run_tool(name, arguments):
+    if name == "calculate":
+        expression = arguments.get("expression",'')
+        try:
+           return str(eval(expression, {"__builtins__": {}}, {}))
+        except Exception as e:
+            return f"错误：计算失败 {e}"
+    elif name == "get_current_time":
+        return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        pass
+    else:
+        return base_run_tool(name, arguments)
 
 def main():
     embed.load_env()
